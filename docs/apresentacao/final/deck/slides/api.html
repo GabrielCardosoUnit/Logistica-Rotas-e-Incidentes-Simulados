@@ -1,0 +1,25 @@
+<section id="api" data-transition="fade">
+<p class="eyebrow">04 · API, dados e desktop</p>
+<h2>API REST: 5 endpoints e um formato de erro</h2>
+<div class="api-wrap">
+<div class="api-left">
+<table class="api-table fade" style="--i:0">
+<tr><th style="width:12%">Método</th><th style="width:40%">Rota</th><th>O que faz</th><th style="width:12%">Sucesso</th></tr>
+<tr><td>POST</td><td>/redes/importacoes</td><td>Importa pontos.csv e vias.csv</td><td>201</td></tr>
+<tr><td>POST</td><td>/rotas</td><td>Calcula uma rota</td><td>201</td></tr>
+<tr><td>GET</td><td>/rotas/{id}</td><td>Consulta uma rota calculada</td><td>200</td></tr>
+<tr><td>POST</td><td>/incidentes</td><td>Bloqueia uma via</td><td>201</td></tr>
+<tr><td>POST</td><td>/incidentes/{id}/encerramento</td><td>Desbloqueia a via</td><td>200</td></tr>
+</table>
+<p class="scope-note fade" style="--i:1"><b>Sem caminho não é erro:</b> a API responde 201 com status SEM_CAMINHO e uma mensagem com as vias bloqueadas. A tentativa fica registrada.</p>
+</div>
+<div class="card grow rise" style="--i:2">
+<h3>Erros padronizados</h3>
+<div class="json"><p class="json-t">{ "status": 400,<br>  "erro": "VALIDACAO",<br>  "campo": "origemId",<br>  "mensagem":<br>  "Informe o ponto de origem." }</p></div>
+<p class="codes">400 · 404 · 405 · 409<br>415 · 500 · 503</p>
+<p class="txt">Gerados por um único @ControllerAdvice, o TratadorErrosApi. Banco fora do ar vira 503, não 500.</p>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “A API tem cinco endpoints, todos documentados no openapi.yaml com exemplos. Importar a rede, calcular e consultar rotas, bloquear e desbloquear vias.” “Todo erro sai no mesmo formato JSON: o código, o tipo do erro, o campo com problema e uma mensagem que diz como corrigir. Quem gera isso é um único @ControllerAdvice. Até a falha de conexão com o banco é tratada: vira 503, e há teste para isso.”</aside>
+</section>

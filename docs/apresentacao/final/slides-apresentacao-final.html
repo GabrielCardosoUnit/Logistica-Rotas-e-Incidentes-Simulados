@@ -1,0 +1,793 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logística: rotas e incidentes simulados — apresentação final</title>
+<!-- Gerado a partir de deck/ (deck.json, deck.css e slides/). Setas ← → trocam de slide, N mostra as notas, F tela cheia. -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400..700&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+* { margin: 0; }
+html, body { height: 100%; }
+body { background: #0B1222; overflow: hidden; }
+#stage { position: absolute; left: 50%; top: 50%; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#stage > section { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: hidden; display: none; }
+#stage > section.ativo { display: flex; }
+aside { display: none; }
+table { width: 100%; border-collapse: separate; border-spacing: 0; border-top: 2px solid #D5CFC2; }
+th, td { padding: .35em .6em; text-align: left; border-bottom: 2px solid #D5CFC2; vertical-align: top; }
+th { font-weight: 600; }
+x-connector { display: block; position: relative; color: #5F6472; border-top: 3px solid currentColor; flex: none; }
+x-connector[head="end"]::after, x-connector[head="both"]::after { content: ""; position: absolute; right: -2px; top: -9px; border-left: 14px solid currentColor; border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+x-connector[head="both"]::before { content: ""; position: absolute; left: -2px; top: -9px; border-right: 14px solid currentColor; border-top: 7.5px solid transparent; border-bottom: 7.5px solid transparent; }
+x-connector[head-start] { border-top: none; border-left: 3px solid currentColor; }
+x-connector[head-start]::before { content: ""; position: absolute; left: -10px; top: -2px; border-bottom: 16px solid currentColor; border-left: 8.5px solid transparent; border-right: 8.5px solid transparent; }
+#notas { position: fixed; left: 0; right: 0; bottom: 0; max-height: 40%; overflow: auto; background: #FFFDF8; color: #1E2A3F; font: 18px/1.5 Inter, Arial, sans-serif; padding: 16px 24px; border-top: 3px solid #E8772E; display: none; }
+#notas.aberto { display: block; }
+#contador { position: fixed; right: 16px; top: 12px; font: 14px Inter, Arial, sans-serif; color: #9AA6BF; }
+@media print {
+  body { background: none; overflow: visible; }
+  #stage { position: static; transform: none !important; width: auto; height: auto; }
+  #stage > section { position: relative; display: flex !important; page-break-after: always; }
+  #notas, #contador { display: none !important; }
+  .rise, .fade { animation: none !important; }
+}
+@page { size: 1920px 1080px; margin: 0; }
+</style>
+<style>
+:root {
+  --navy: #14213D;
+  --ink: #1E2A3F;
+  --soft: #4A5568;
+  --muted: #5F6472;
+  --paper: #F6F4EE;
+  --paper2: #ECE8DE;
+  --card: #FFFDF8;
+  --line: #D5CFC2;
+  --orange: #E8772E;
+  --orange-text: #A84A0C;
+  --orange-light: #F28C3B;
+  --orange-wash: #FBEBDD;
+  --blue: #2F6FB0;
+  --blue-wash: #E3ECF6;
+  --on-dark: #E8ECF4;
+  --on-dark-soft: #BFC8DA;
+  --navy-2: #1F2F52;
+  --head: 'Space Grotesk', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+}
+
+body { font-family: 'Inter', Arial, sans-serif; color: var(--ink); }
+
+section {
+  box-sizing: border-box;
+  padding: 128px 128px 160px;
+  background: var(--paper);
+  display: flex;
+  flex-direction: column;
+  counter-increment: page;
+}
+section.alt { background: var(--paper2); }
+section.dark { background: var(--navy); color: var(--on-dark); }
+
+/* ---------- type scale: 120 / 64 / 40 / 28 / 24 ---------- */
+.eyebrow {
+  font-family: var(--head);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: var(--orange-text);
+}
+.dark .eyebrow { color: var(--orange-light); }
+
+h1 {
+  font-family: var(--head);
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -3px;
+  color: var(--navy);
+}
+.dark h1 { color: var(--paper); }
+
+h2 {
+  font-family: var(--head);
+  font-size: 64px;
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -1px;
+  color: var(--navy);
+  margin-top: 16px;
+}
+.dark h2 { color: var(--paper); }
+
+h3 {
+  font-family: var(--head);
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--navy);
+}
+.dark h3 { color: var(--paper); }
+
+.lead { font-size: 28px; line-height: 1.45; color: var(--soft); margin-top: 28px; max-width: 1480px; }
+.txt { font-size: 24px; line-height: 1.45; color: var(--soft); }
+.txt-ink { font-size: 28px; line-height: 1.4; color: var(--ink); }
+.dark .txt { color: var(--on-dark-soft); }
+.code { font-family: var(--mono); font-size: 24px; line-height: 1.5; color: var(--ink); }
+.code-name { font-family: var(--mono); font-size: 28px; font-weight: 600; color: var(--navy); line-height: 1.3; }
+.tag {
+  font-family: var(--head);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--orange-text);
+  line-height: 1.2;
+}
+.big { font-family: var(--head); font-size: 40px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+.num { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -3px; color: var(--orange-text); }
+
+/* ---------- footer ---------- */
+.foot {
+  position: absolute;
+  left: 128px;
+  bottom: 64px;
+  width: 1664px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.foot-t { font-size: 24px; color: var(--muted); }
+.dark .foot-t { color: #9AA6BF; }
+.pg { font-family: var(--head); font-size: 24px; font-weight: 600; color: var(--muted); }
+.pg::after { content: counter(page); }
+
+/* ---------- shared blocks ---------- */
+.card {
+  box-sizing: border-box;
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 28px 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.card-hot { border: 3px solid var(--orange); }
+.card-dash { border: 3px dashed var(--orange); background: var(--orange-wash); }
+.row { display: flex; align-items: center; }
+.grow { flex: 1; }
+
+x-connector { color: var(--muted); border-width: 3px; }
+
+/* ---------- motion ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0px); }
+}
+@keyframes fadein {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.rise { animation: rise 520ms cubic-bezier(0.2, 0.7, 0.2, 1) both; animation-delay: calc(var(--i, 0) * 110ms); }
+.fade { animation: fadein 600ms ease-out both; animation-delay: calc(var(--i, 0) * 110ms); }
+
+/* ---------- cover ---------- */
+.cover { justify-content: flex-end; padding: 128px; }
+.cover-art { position: absolute; left: 1032px; top: 96px; width: 760px; height: 320px; }
+.cover-title { margin-top: 24px; max-width: 1560px; }
+.cover-sub { font-size: 28px; line-height: 1.45; color: var(--on-dark-soft); margin-top: 32px; max-width: 1300px; }
+.cover-rule { border-top: 2px solid #33456B; margin-top: 48px; width: 1664px; }
+.cover-team { font-size: 24px; line-height: 1.5; color: var(--on-dark); margin-top: 28px; max-width: 1500px; }
+.cover-meta { font-size: 24px; color: #9AA6BF; margin-top: 8px; }
+
+/* ---------- agenda ---------- */
+.agenda { margin-top: 64px; display: grid; grid-template-columns: 1fr 1fr; gap: 36px 72px; }
+.ag { display: flex; gap: 32px; align-items: flex-start; border-top: 2px solid var(--line); padding-top: 24px; }
+.ag-n { font-family: var(--head); font-size: 40px; font-weight: 700; color: var(--orange-text); line-height: 1.1; min-width: 64px; }
+.ag-t { font-family: var(--head); font-size: 40px; font-weight: 600; color: var(--navy); line-height: 1.1; }
+.ag-d { font-size: 24px; color: var(--soft); margin-top: 8px; line-height: 1.4; }
+
+/* ---------- flow of steps ---------- */
+.flow { display: flex; align-items: stretch; margin-top: 44px; }
+.flow-link { display: flex; align-items: center; }
+.step { flex: 1; box-sizing: border-box; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+.step-hot { border: 3px solid var(--orange); background: var(--orange-wash); }
+.step-n { font-family: var(--head); font-size: 24px; font-weight: 600; color: var(--orange-text); }
+.step-t { font-family: var(--head); font-size: 28px; font-weight: 600; color: var(--navy); line-height: 1.25; }
+.step-d { font-size: 24px; color: var(--soft); line-height: 1.4; }
+.scope-note { margin-top: 36px; padding: 24px 32px; border-left: 6px solid var(--blue); background: var(--blue-wash); font-size: 24px; line-height: 1.45; color: var(--ink); }
+
+/* ---------- stack ---------- */
+.stack { margin-top: 56px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+
+/* ---------- architecture ---------- */
+.arch { margin-top: 44px; display: flex; align-items: center; }
+.arch-node { box-sizing: border-box; border-radius: 18px; padding: 28px; display: flex; flex-direction: column; gap: 10px; background: var(--card); border: 2px solid var(--line); }
+.arch-client { width: 340px; }
+.arch-api { width: 700px; border: 3px dashed var(--orange); background: #FFF8F0; gap: 0px; }
+.arch-db { width: 300px; }
+.arch-link { width: 160px; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.link-l { font-family: var(--head); font-size: 24px; font-weight: 600; color: var(--navy); text-align: center; }
+.link-s { font-size: 24px; color: var(--muted); text-align: center; }
+.pkg { border-top: 2px solid var(--line); padding-top: 12px; }
+.pkg-d { font-size: 24px; color: var(--soft); line-height: 1.35; }
+.api-head { margin-bottom: 16px; }
+.layer { background: var(--card); border: 2px solid var(--line); padding: 12px 20px; display: flex; flex-direction: column; gap: 2px; }
+.layer-next { border-top: none; }
+.layer-first { border-radius: 12px 12px 0px 0px; }
+.layer-last { border-radius: 0px 0px 12px 12px; }
+.layer-model { background: var(--blue-wash); }
+.cross { margin-top: 16px; font-size: 24px; color: var(--soft); }
+.db-item { border-top: 2px solid var(--line); padding-top: 12px; }
+
+/* ---------- reasons grid ---------- */
+.grid2 { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+.reason-t { font-family: var(--head); font-size: 40px; font-weight: 700; color: var(--navy); line-height: 1.1; }
+
+/* ---------- request ---------- */
+.req { margin-top: 40px; background: var(--navy); border-radius: 14px; padding: 20px 28px; }
+.req-code { font-family: var(--mono); font-size: 24px; color: var(--on-dark); line-height: 1.5; }
+.result { margin-top: 40px; display: flex; gap: 24px; }
+.result-box { flex: 1; background: var(--card); border: 2px solid var(--line); border-radius: 16px; padding: 20px 28px; display: flex; flex-direction: column; gap: 6px; }
+.result-err { flex: 2; background: var(--blue-wash); border: none; }
+
+/* ---------- domain ---------- */
+.two-col { margin-top: 48px; display: flex; gap: 64px; align-items: flex-start; }
+.dom-table { width: 920px; font-size: 24px; color: var(--ink); }
+.hier { flex: 1; display: flex; flex-direction: column; align-items: center; }
+.cls { box-sizing: border-box; background: var(--card); border: 2px solid var(--navy); border-radius: 12px; padding: 16px 24px; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.cls-iface { border: 2px dashed var(--navy); background: var(--blue-wash); }
+.cls-st { font-size: 24px; color: var(--soft); text-align: center; }
+.cls-row { display: flex; gap: 32px; }
+.cls-caption { margin-top: 20px; font-size: 24px; line-height: 1.45; color: var(--soft); text-align: center; }
+
+/* ---------- dijkstra ---------- */
+.dj { margin-top: 36px; display: flex; gap: 64px; align-items: flex-start; }
+.graph { position: relative; width: 940px; height: 520px; }
+.node-l { position: absolute; width: 80px; font-family: var(--head); font-size: 40px; font-weight: 700; color: var(--paper); text-align: center; line-height: 1.2; }
+.edge-l { position: absolute; width: 250px; font-size: 24px; color: var(--ink); line-height: 1.2; }
+.edge-r { text-align: right; }
+.edge-c { text-align: center; }
+.dj-side { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+.dj-table { font-size: 24px; color: var(--ink); }
+.legend { font-size: 24px; color: var(--soft); line-height: 1.45; }
+
+/* ---------- incidents ---------- */
+.inc { margin-top: 52px; display: flex; align-items: stretch; }
+.inc-card { flex: 1; box-sizing: border-box; background: var(--card); border: 2px solid var(--line); border-radius: 18px; padding: 28px 32px; display: flex; flex-direction: column; gap: 12px; }
+.inc-block { border: 3px dashed var(--orange); background: var(--orange-wash); }
+.inc-num { font-family: var(--head); font-size: 120px; font-weight: 700; line-height: 1; letter-spacing: -3px; color: var(--navy); }
+.inc-num-hot { color: var(--orange-text); }
+.inc-val { display: flex; align-items: baseline; gap: 12px; }
+.inc-route { font-family: var(--mono); font-size: 24px; color: var(--ink); }
+.inc-call { font-family: var(--mono); font-size: 24px; color: var(--soft); line-height: 1.4; }
+.rules { margin-top: 44px; font-size: 28px; line-height: 1.5; color: var(--ink); padding-left: 36px; }
+
+/* ---------- api ---------- */
+.api-wrap { margin-top: 44px; display: flex; gap: 48px; align-items: flex-start; }
+.api-left { width: 1060px; display: flex; flex-direction: column; gap: 28px; }
+.api-table { font-size: 24px; color: var(--ink); }
+.json { background: var(--navy); border-radius: 12px; padding: 20px 24px; }
+.json-t { font-family: var(--mono); font-size: 24px; line-height: 1.5; color: var(--on-dark); }
+.codes { font-family: var(--mono); font-size: 24px; font-weight: 600; color: var(--navy); line-height: 1.5; }
+
+/* ---------- data ---------- */
+.nets { margin-top: 40px; display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+.net-nums { display: flex; gap: 56px; align-items: flex-end; }
+.net-k { font-size: 24px; color: var(--soft); margin-top: 4px; }
+.net-list { font-size: 24px; line-height: 1.5; color: var(--ink); padding-left: 32px; }
+
+/* ---------- desktop ---------- */
+.desk { margin-top: 44px; display: flex; gap: 56px; align-items: flex-start; }
+.shot { width: 900px; height: 560px; box-sizing: border-box; border: 3px dashed var(--line); border-radius: 16px; background: var(--card); display: flex; align-items: center; justify-content: center; padding: 48px; }
+.shot-t { font-size: 28px; color: var(--muted); text-align: center; line-height: 1.4; }
+.feats { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+.feat { border-left: 5px solid var(--orange); padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+
+/* ---------- files ---------- */
+.files { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; }
+.bin { margin-top: 4px; background: var(--navy); border-radius: 12px; padding: 16px 20px; }
+.bin-t { font-family: var(--mono); font-size: 24px; line-height: 1.5; color: var(--on-dark); }
+
+/* ---------- quality ---------- */
+.stats { margin-top: 48px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; }
+.stat { border-top: 4px solid var(--orange); padding-top: 16px; display: flex; flex-direction: column; gap: 8px; }
+.cols3 { margin-top: 52px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 40px; }
+.list { font-size: 24px; line-height: 1.5; color: var(--ink); padding-left: 32px; margin-top: 12px; }
+
+/* ---------- PEA ---------- */
+.pea { margin-top: 40px; display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
+.pea-c { box-sizing: border-box; background: var(--card); border: 2px solid var(--line); border-radius: 12px; padding: 16px 20px; display: flex; flex-direction: column; gap: 6px; }
+.pea-n { font-family: var(--head); font-size: 24px; font-weight: 700; color: var(--navy); line-height: 1.2; }
+.pea-w { font-size: 24px; color: var(--soft); line-height: 1.3; }
+
+/* ---------- demo ---------- */
+.demo { margin-top: 52px; display: grid; grid-template-columns: 1fr 1fr; gap: 24px 40px; }
+.dstep { display: flex; gap: 28px; align-items: flex-start; background: var(--navy-2); border-radius: 16px; padding: 24px 28px; }
+.dstep-n { font-family: var(--head); font-size: 40px; font-weight: 700; color: var(--orange-light); line-height: 1.1; min-width: 40px; }
+.dstep-t { font-size: 28px; line-height: 1.4; color: var(--on-dark); }
+
+/* ---------- lessons ---------- */
+.les { margin-top: 48px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 28px; }
+.les-h { border-bottom: 3px solid var(--orange); padding-bottom: 12px; }
+
+/* ---------- final ---------- */
+.final { justify-content: center; padding: 128px; }
+.final-sub { font-family: var(--head); font-size: 64px; font-weight: 600; color: var(--orange-light); margin-top: 16px; }
+.final-note { font-size: 28px; line-height: 1.45; color: var(--on-dark-soft); margin-top: 56px; max-width: 1300px; }
+
+.pg::after { content: attr(data-n) !important; }
+</style>
+</head>
+<body>
+<div id="stage">
+<section id="cover" class="dark cover" data-transition="fade">
+<svg class="cover-art fade" aria-label="Desenho de uma rede de pontos com uma rota destacada em laranja e um trecho bloqueado tracejado" width="760" height="320" viewBox="0 0 760 320">
+<g stroke="#3A4A6B" stroke-width="4" fill="none">
+<line x1="40" y1="250" x2="180" y2="90"/>
+<line x1="180" y1="90" x2="320" y2="230"/>
+<line x1="180" y1="90" x2="470" y2="70"/>
+<line x1="470" y1="70" x2="600" y2="210"/>
+<line x1="470" y1="70" x2="720" y2="60"/>
+</g>
+<line x1="320" y1="230" x2="470" y2="70" stroke="#F28C3B" stroke-width="4" stroke-dasharray="10 10" opacity="0.7"/>
+<polyline points="40,250 320,230 600,210 720,60" fill="none" stroke="#F28C3B" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"/>
+<g fill="#F6F4EE">
+<circle cx="180" cy="90" r="10"/>
+<circle cx="470" cy="70" r="10"/>
+<circle cx="320" cy="230" r="12"/>
+<circle cx="600" cy="210" r="12"/>
+</g>
+<circle cx="40" cy="250" r="16" fill="#F28C3B"/>
+<circle cx="720" cy="60" r="16" fill="#F28C3B"/>
+</svg>
+<p class="eyebrow rise" style="--i:0">Projeto de Programação · Tema 3 · Apresentação final</p>
+<h1 class="cover-title rise" style="--i:1">Logística: rotas e incidentes simulados</h1>
+<p class="cover-sub rise" style="--i:2">Menor caminho com Dijkstra, bloqueio de vias e recálculo automático, numa API Spring Boot com cliente desktop em Swing.</p>
+<div class="cover-rule"></div>
+<p class="cover-team">Alan Oliveira Silva Júnior · Brunno Passos da Vitória · Gabriel Oliveira Cardoso · Isadora Matos Bispo · Jarlisson Brito · Luiz Gustavo de Oliveira</p>
+<p class="cover-meta">Profs. Walisson Souza e Jonnathan Souza · Ciência da Computação · [data da apresentação]</p>
+<aside>(30 s) “Boa tarde. Somos o grupo do tema 3, Logística: rotas e incidentes simulados. Nos próximos minutos vamos mostrar o problema que o sistema resolve, como ele está construído — arquitetura, domínio e algoritmo —, como garantimos a qualidade e, no fim, uma demonstração ao vivo.” Apresentar rapidamente os integrantes e quem fala em cada bloco.</aside>
+</section>
+<section id="roteiro" data-transition="fade">
+<p class="eyebrow">Roteiro</p>
+<h2>O que vamos mostrar</h2>
+<div class="agenda">
+<div class="ag rise" style="--i:0"><p class="ag-n">01</p><div><p class="ag-t">O problema</p><p class="ag-d">Objetivo, fluxo, escopo e tecnologias</p></div></div>
+<div class="ag rise" style="--i:1"><p class="ag-n">02</p><div><p class="ag-t">Arquitetura</p><p class="ag-d">Monólito em camadas e o caminho de uma requisição</p></div></div>
+<div class="ag rise" style="--i:2"><p class="ag-n">03</p><div><p class="ag-t">Domínio e algoritmo</p><p class="ag-d">Grafo, critérios, Dijkstra e incidentes</p></div></div>
+<div class="ag rise" style="--i:3"><p class="ag-n">04</p><div><p class="ag-t">API, dados e desktop</p><p class="ag-d">Endpoints, as duas redes, a tela e os arquivos</p></div></div>
+<div class="ag rise" style="--i:4"><p class="ag-n">05</p><div><p class="ag-t">Qualidade</p><p class="ag-d">Testes, documentação e os 20 conteúdos do PEA</p></div></div>
+<div class="ag rise" style="--i:5"><p class="ag-n">06</p><div><p class="ag-t">Demonstração</p><p class="ag-d">O fluxo completo ao vivo, lições e perguntas</p></div></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(20 s) Não ler a lista. “São seis blocos: o problema, a arquitetura, o domínio com o algoritmo, a API com os dados e a tela, a qualidade e, por fim, a demonstração ao vivo.”</aside>
+</section>
+<section id="problema" data-transition="fade">
+<p class="eyebrow">01 · O problema</p>
+<h2>Achar o menor caminho e reagir a bloqueios</h2>
+<p class="lead">O sistema calcula o melhor trajeto entre dois pontos de uma rede, por distância ou por tempo, e recalcula quando um trecho é bloqueado por um incidente.</p>
+<div class="flow">
+<div class="step rise" style="--i:0"><p class="step-n">01</p><p class="step-t">Importar a rede</p><p class="step-d">pontos.csv e vias.csv</p></div>
+<div class="flow-link"><x-connector head="end" style="width:36px;height:0px"></x-connector></div>
+<div class="step rise" style="--i:1"><p class="step-n">02</p><p class="step-t">Escolher origem e destino</p><p class="step-d">e o critério</p></div>
+<div class="flow-link"><x-connector head="end" style="width:36px;height:0px"></x-connector></div>
+<div class="step rise" style="--i:2"><p class="step-n">03</p><p class="step-t">Calcular a rota</p><p class="step-d">Dijkstra</p></div>
+<div class="flow-link"><x-connector head="end" style="width:36px;height:0px"></x-connector></div>
+<div class="step step-hot rise" style="--i:3"><p class="step-n">04 · incidente</p><p class="step-t">Bloquear uma via</p><p class="step-d">alagamento, obra…</p></div>
+<div class="flow-link"><x-connector head="end" style="width:36px;height:0px"></x-connector></div>
+<div class="step step-hot rise" style="--i:4"><p class="step-n">05 · incidente</p><p class="step-t">Recalcular</p><p class="step-d">sem o trecho bloqueado</p></div>
+<div class="flow-link"><x-connector head="end" style="width:36px;height:0px"></x-connector></div>
+<div class="step step-hot rise" style="--i:5"><p class="step-n">06 · incidente</p><p class="step-t">Desbloquear</p><p class="step-d">e a rota volta</p></div>
+</div>
+<p class="scope-note fade" style="--i:6"><b>A rede é simulada:</b> as coordenadas dos pontos são reais, mas as vias e os pesos foram definidos pela equipe. Fora do escopo: várias entregas numa rota, APIs de mapas ou de trânsito reais, Redis, Kafka e nuvem.</p>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “O problema é clássico de logística: dado um conjunto de pontos ligados por vias, qual o melhor caminho de A até B? ‘Melhor’ pode ser o mais curto ou o mais rápido, e o usuário escolhe. O diferencial é o que acontece quando surge um incidente: a via é bloqueada e a rota é recalculada sem ela; quando o incidente é encerrado, a via volta.” Deixar claro: não é trânsito real. As coordenadas vêm do OpenStreetMap, mas servem só para desenhar o mapa.</aside>
+</section>
+<section id="stack" class="alt" data-transition="fade">
+<p class="eyebrow">01 · Tecnologias</p>
+<h2>Java 17 de ponta a ponta, sem serviços pagos</h2>
+<div class="stack">
+<div class="card rise" style="--i:0"><p class="tag">Linguagem</p><p class="big">Java 17</p><p class="txt">Sem Lombok: construtores, getters e encapsulamento escritos à mão</p></div>
+<div class="card rise" style="--i:1"><p class="tag">Back-end</p><p class="big">Spring Boot 3.5</p><p class="txt">Spring Web, Validation e Data JPA</p></div>
+<div class="card rise" style="--i:2"><p class="tag">Banco</p><p class="big">H2 e PostgreSQL</p><p class="txt">H2 em dev e test; PostgreSQL via Docker Compose em prod</p></div>
+<div class="card rise" style="--i:3"><p class="tag">Desktop</p><p class="big">Swing</p><p class="txt">java.net.http.HttpClient dentro de SwingWorker</p></div>
+<div class="card rise" style="--i:4"><p class="tag">Build</p><p class="big">Maven Wrapper</p><p class="txt">Projeto multimódulo: api e desktop</p></div>
+<div class="card rise" style="--i:5"><p class="tag">Testes</p><p class="big">JUnit 5</p><p class="txt">Regras, arquivos, REST, banco indisponível e GUI</p></div>
+<div class="card rise" style="--i:6"><p class="tag">Contrato</p><p class="big">OpenAPI 3</p><p class="txt">openapi.yaml com exemplos de cada endpoint</p></div>
+<div class="card rise" style="--i:7"><p class="tag">Dados</p><p class="big">Python</p><p class="txt">gerar_rede.py gera os CSVs das duas redes</p></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(45 s) “Tudo é Java 17. A API usa Spring Boot 3.5 com Web, Validation e JPA. Em desenvolvimento e nos testes o banco é H2 em memória; na entrega, PostgreSQL subindo com Docker Compose. O cliente é Swing puro, falando com a API por HttpClient. Uma restrição do trabalho: nada de Lombok, então construtores e getters são escritos à mão. E o projeto não depende de nenhum serviço externo ou conta paga.”</aside>
+</section>
+<section id="arquitetura" data-transition="fade">
+<p class="eyebrow">02 · Arquitetura</p>
+<h2>Um cliente, uma API, um banco</h2>
+<div class="arch">
+<div class="arch-node arch-client rise" style="--i:0">
+<p class="tag">Módulo desktop</p>
+<h3>Cliente Swing</h3>
+<div class="pkg"><p class="code-name">ui</p><p class="pkg-d">telas e mapa interativo</p></div>
+<div class="pkg"><p class="code-name">client</p><p class="pkg-d">HttpClient em SwingWorker</p></div>
+<div class="pkg"><p class="code-name">files</p><p class="pkg-d">config.bin e CSV da rota</p></div>
+</div>
+<div class="arch-link fade" style="--i:1"><p class="link-l">HTTP / JSON</p><x-connector head="both" style="width:136px;height:0px"></x-connector><p class="link-s">REST</p></div>
+<div class="arch-node arch-api rise" style="--i:2">
+<div class="api-head"><p class="tag">Módulo api · monólito Spring Boot</p><p class="txt">um processo, um .jar, um banco</p></div>
+<div class="layer layer-first"><p class="code-name">controller</p><p class="pkg-d">recebe o pedido, valida e delega</p></div>
+<div class="layer layer-next"><p class="code-name">service</p><p class="pkg-d">regras de negócio e transações</p></div>
+<div class="layer layer-next layer-model"><p class="code-name">model</p><p class="pkg-d">domínio, Grafo e Dijkstra (sem Spring Web)</p></div>
+<div class="layer layer-next layer-last"><p class="code-name">repository</p><p class="pkg-d">persistência com Spring Data JPA</p></div>
+<p class="cross">Transversais: dto · exception · files</p>
+</div>
+<div class="arch-link fade" style="--i:3"><p class="link-l">JPA</p><x-connector head="end" style="width:136px;height:0px"></x-connector></div>
+<div class="arch-node arch-db rise" style="--i:4">
+<p class="tag">Banco</p>
+<div class="db-item"><h3>H2</h3><p class="pkg-d">em memória, perfis dev e test</p></div>
+<div class="db-item"><h3>PostgreSQL</h3><p class="pkg-d">perfil prod, Docker Compose e .env</p></div>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1,5 min) “Este é o desenho do sistema. No centro, tracejado em laranja, está a API: uma única aplicação Spring Boot, um processo, um .jar e um banco. Dentro dela a organização é em camadas: o controller recebe e valida, o service aplica as regras e controla as transações, o model guarda o domínio e o Dijkstra, e o repository cuida da persistência com JPA. DTOs, exceções e leitura de arquivos atravessam as camadas.” “À esquerda, o cliente desktop. É outro módulo Maven e nunca acessa o banco: tudo passa pela API REST, em JSON. À direita, o banco: H2 em memória para desenvolver e testar, PostgreSQL com Docker Compose na entrega.”</aside>
+</section>
+<section id="monolito" class="alt" data-transition="fade">
+<p class="eyebrow">02 · Arquitetura</p>
+<h2>Por que um monólito em camadas</h2>
+<p class="lead">Separação lógica, em pacotes, e não física, em vários serviços. Para o tamanho do domínio, foi a escolha mais simples que atende aos requisitos.</p>
+<div class="grid2">
+<div class="card rise" style="--i:0"><p class="reason-t">Uma transação só</p><p class="txt">Bloquear a via e subir a versaoRede acontecem juntos, num único @Transactional, sem coordenar serviços.</p></div>
+<div class="card rise" style="--i:1"><p class="reason-t">Um deploy, um comando</p><p class="txt">Um .jar e um banco. A API sobe com o Maven Wrapper; o PostgreSQL, com docker compose.</p></div>
+<div class="card rise" style="--i:2"><p class="reason-t">Fronteira já definida</p><p class="txt">O contrato OpenAPI e os DTOs isolam o desktop das entidades. Se o sistema crescer, a API REST já é o ponto de corte.</p></div>
+<div class="card card-dash rise" style="--i:3"><p class="tag">Custo que aceitamos</p><p class="txt">Tudo escala junto e uma falha derruba a API inteira. Com 5 endpoints e uma equipe, compensa.</p></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “Escolhemos o monólito por três motivos. Consistência: quando bloqueamos uma via, o incidente e a versão da rede mudam na mesma transação. Simplicidade: um comando sobe tudo. E a fronteira que importa, a API REST, já está bem definida no contrato OpenAPI. O custo é que tudo escala junto e uma falha afeta a API inteira; para cinco endpoints e uma equipe, valeu a pena.” Se perguntarem “não era microsserviço?”: “O back-end é um serviço só, que expõe a API. Internamente é monolítico. Separar em vários serviços traria mais custo do que benefício.”</aside>
+</section>
+<section id="requisicao" data-transition="fade">
+<p class="eyebrow">02 · Arquitetura</p>
+<h2>Uma requisição atravessando as camadas</h2>
+<div class="req fade" style="--i:0"><p class="req-code">POST /rotas   { "origemId": "P05", "destinoId": "P01", "criterio": "MENOR_DISTANCIA" }</p></div>
+<div class="flow">
+<div class="step rise" style="--i:1"><p class="code-name">controller</p><p class="step-d">valida o JSON e delega</p></div>
+<div class="flow-link"><x-connector head="end" style="width:44px;height:0px"></x-connector></div>
+<div class="step rise" style="--i:2"><p class="code-name">service</p><p class="step-d">confere os pontos e monta o grafo sem as vias bloqueadas</p></div>
+<div class="flow-link"><x-connector head="end" style="width:44px;height:0px"></x-connector></div>
+<div class="step step-hot rise" style="--i:3"><p class="code-name">model</p><p class="step-d">CalculadorRota roda o Dijkstra com o critério escolhido</p></div>
+<div class="flow-link"><x-connector head="end" style="width:44px;height:0px"></x-connector></div>
+<div class="step rise" style="--i:4"><p class="code-name">repository</p><p class="step-d">grava a RotaCalculada</p></div>
+<div class="flow-link"><x-connector head="end" style="width:44px;height:0px"></x-connector></div>
+<div class="step rise" style="--i:5"><p class="code-name">201</p><p class="step-d">devolve um RotaResponse</p></div>
+</div>
+<div class="result">
+<div class="result-box fade" style="--i:6"><p class="tag">Rota</p><p class="big">P05 → P15 → P01</p></div>
+<div class="result-box fade" style="--i:7"><p class="tag">Distância e tempo</p><p class="big">8,5 km · 14,5 min</p></div>
+<div class="result-box result-err fade" style="--i:8"><p class="tag">E se der erro?</p><p class="txt">Qualquer camada lança uma exceção; o TratadorErrosApi (@ControllerAdvice) devolve sempre o mesmo JSON de erro.</p></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “Para ver as camadas funcionando: um pedido de rota da Rodoviária, P05, até a UNIT, P01. O controller só valida e delega. O service confere se os pontos existem e monta o grafo já sem as vias bloqueadas. O CalculadorRota roda o Dijkstra com o critério escolhido. A rota é gravada e volta como 201: 8,5 km e 14,5 minutos, passando pelo Distrito Industrial.” “Se não houver caminho, não é erro: a resposta é 201 com status SEM_CAMINHO e uma mensagem dizendo quais vias estão bloqueadas.”</aside>
+</section>
+<section id="dominio" class="alt" data-transition="fade">
+<p class="eyebrow">03 · Domínio e algoritmo</p>
+<h2>Um grafo e critérios intercambiáveis</h2>
+<div class="two-col">
+<table class="dom-table fade" style="--i:0">
+<tr><th style="width:32%">Classe</th><th>Papel</th></tr>
+<tr><td>Ponto</td><td>Vértice: id, nome, latitude e longitude</td></tr>
+<tr><td>Via</td><td>Aresta de mão dupla; distância e tempo sempre maiores que zero</td></tr>
+<tr><td>Grafo</td><td>TAD: mapa de pontos e lista de adjacências</td></tr>
+<tr><td>CalculadorRota</td><td>Roda o Dijkstra sobre o Grafo com um CriterioRota</td></tr>
+<tr><td>Rota</td><td>Sequência de pontos, totais, critério e status</td></tr>
+<tr><td>Incidente</td><td>Bloqueio de uma via: ativo ou encerrado</td></tr>
+</table>
+<div class="hier">
+<div class="cls cls-iface rise" style="--i:1;width:460px"><p class="cls-st">«interface»</p><p class="code-name">CriterioRota</p><p class="cls-st">pesoDe(via)</p></div>
+<x-connector head-start="open" head-end="none" style="width:0px;height:44px"></x-connector>
+<div class="cls rise" style="--i:2;width:460px"><p class="cls-st">«abstrata»</p><p class="code-name">CriterioRotaBase</p><p class="cls-st">validação comum</p></div>
+<x-connector head-start="open" head-end="none" style="width:0px;height:36px"></x-connector>
+<div class="cls-row">
+<div class="cls rise" style="--i:3;width:290px"><p class="code-name">MenorDistancia</p><p class="cls-st">peso = km</p></div>
+<div class="cls rise" style="--i:4;width:290px"><p class="code-name">MenorTempo</p><p class="cls-st">peso = min</p></div>
+</div>
+<p class="cls-caption fade" style="--i:5">O CalculadorRota aceita qualquer CriterioRota: herança, override e polimorfismo no padrão Strategy.</p>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “O domínio é um grafo. Ponto é o vértice, Via é a aresta de mão dupla, com distância e tempo sempre positivos, o que o próprio construtor garante. O Grafo é um tipo abstrato de dados: esconde os mapas e expõe operações como adicionar ponto, adicionar via e bloquear via.” “A parte mais importante de orientação a objetos está à direita: o critério de rota é uma interface. A classe abstrata guarda a validação comum, e MenorDistancia e MenorTempo só dizem qual é o peso de uma via. O calculador não sabe qual critério recebeu: isso é polimorfismo. Trocar distância por tempo não muda uma linha do Dijkstra.”</aside>
+</section>
+<section id="dijkstra" data-transition="fade">
+<p class="eyebrow">03 · Domínio e algoritmo</p>
+<h2>Dijkstra conferido numa rede de 5 nós</h2>
+<div class="dj">
+<div>
+<div class="graph fade" style="--i:0">
+<svg aria-label="Rede de validação com 5 nós, A a E, e 6 vias; o menor caminho por distância, A, B, D, E, está destacado em laranja" width="940" height="520" viewBox="0 0 940 520">
+<g stroke="#B8B0A0" stroke-width="4">
+<line x1="190" y1="260" x2="410" y2="420"/>
+<line x1="410" y1="420" x2="630" y2="100"/>
+<line x1="410" y1="420" x2="820" y2="260"/>
+</g>
+<g stroke="#E8772E" stroke-width="10" stroke-linecap="round">
+<line x1="190" y1="260" x2="410" y2="100"/>
+<line x1="410" y1="100" x2="630" y2="100"/>
+<line x1="630" y1="100" x2="820" y2="260"/>
+</g>
+<g fill="#14213D">
+<circle cx="190" cy="260" r="40"/>
+<circle cx="410" cy="100" r="40"/>
+<circle cx="410" cy="420" r="40"/>
+<circle cx="630" cy="100" r="40"/>
+<circle cx="820" cy="260" r="40"/>
+</g>
+</svg>
+<p class="node-l" style="left:150px;top:236px">A</p>
+<p class="node-l" style="left:370px;top:76px">B</p>
+<p class="node-l" style="left:370px;top:396px">C</p>
+<p class="node-l" style="left:590px;top:76px">D</p>
+<p class="node-l" style="left:780px;top:236px">E</p>
+<p class="edge-l edge-r" style="left:30px;top:128px">V1 · 4 km · 14 min</p>
+<p class="edge-l edge-r" style="left:30px;top:350px">V2 · 2 km · 15 min</p>
+<p class="edge-l edge-c" style="left:395px;top:24px">V3 · 5 km · 5 min</p>
+<p class="edge-l edge-r" style="left:250px;top:235px">V4 · 8 km · 6 min</p>
+<p class="edge-l" style="left:580px;top:372px">V5 · 11 km · 4 min</p>
+<p class="edge-l" style="left:690px;top:112px">V6 · 2 km · 3 min</p>
+</div>
+<p class="legend">Traço laranja grosso: menor distância de A até E.</p>
+</div>
+<div class="dj-side">
+<table class="dj-table fade" style="--i:1">
+<tr><th style="width:42%">Cenário (A até E)</th><th>Rota</th><th style="width:26%">Total</th></tr>
+<tr><td>Menor distância</td><td>A, B, D, E</td><td>11 km</td></tr>
+<tr><td>Menor tempo</td><td>A, C, E</td><td>19 min</td></tr>
+<tr><td>Distância com V3 bloqueada</td><td>A, C, D, E</td><td>12 km</td></tr>
+<tr><td>V5 e V6 bloqueadas</td><td>nenhuma</td><td>sem caminho</td></tr>
+</table>
+<p class="txt fade" style="--i:2">Os mesmos quatro cenários estão no CalculadorRotaTest. Pesos sempre positivos, como o Dijkstra exige; vias bloqueadas nem entram no grafo.</p>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1,5 min) “Para ter certeza de que o algoritmo está certo, criamos uma rede pequena, de cinco nós, em que dá para calcular à mão. Por distância, de A até E, o caminho é A, B, D, E, com 11 km. Por tempo, a resposta muda: A, C, E, com 19 minutos, porque a via V5 é longa mas rápida. Se bloquearmos a V3, o caminho por distância passa a ser A, C, D, E, com 12 km. E se bloquearmos V5 e V6, o E fica isolado: a API responde SEM_CAMINHO.” “Esses quatro cenários são testes automatizados. Escolhemos Dijkstra porque os pesos são positivos e a rede é pequena: é exato e fácil de conferir.”</aside>
+</section>
+<section id="incidentes" class="alt" data-transition="fade">
+<p class="eyebrow">03 · Domínio e algoritmo</p>
+<h2>Incidentes: bloquear, recalcular, desbloquear</h2>
+<div class="inc">
+<div class="inc-card rise" style="--i:0"><p class="tag">1 · Via livre</p><div class="inc-val"><p class="inc-num">8,5</p><p class="big">km</p></div><p class="inc-route">P05 → P15 → P01</p><p class="inc-call">POST /rotas → 201</p></div>
+<div class="flow-link"><x-connector head="end" style="width:56px;height:0px"></x-connector></div>
+<div class="inc-card inc-block rise" style="--i:1"><p class="tag">2 · V24 bloqueada</p><div class="inc-val"><p class="inc-num inc-num-hot">11,7</p><p class="big">km</p></div><p class="inc-route">P05 → P15 → P03 → P01</p><p class="inc-call">POST /incidentes → 201</p></div>
+<div class="flow-link"><x-connector head="end" style="width:56px;height:0px"></x-connector></div>
+<div class="inc-card rise" style="--i:2"><p class="tag">3 · Incidente encerrado</p><div class="inc-val"><p class="inc-num">8,5</p><p class="big">km</p></div><p class="inc-route">P05 → P15 → P01</p><p class="inc-call">POST /incidentes/{id}/<br>encerramento → 200</p></div>
+</div>
+<ul class="rules fade" style="--i:3">
+<li>O incidente não é apagado: fica no histórico com ativo = false e a data de encerramento.</li>
+<li>Toda mudança na rede sobe a versaoRede, que volta em cada rota calculada.</li>
+<li>Bloquear uma via já bloqueada dá 409; encerrar um incidente inexistente dá 404.</li>
+</ul>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “Este é o ciclo completo de um incidente, com a rota real de Aracaju. Da Rodoviária até a UNIT são 8,5 km. Registramos um alagamento simulado na V24: a via é bloqueada e a rota recalculada desvia pelo P03, com 11,7 km. Quando o incidente é encerrado, a via volta e a rota retorna aos 8,5 km.” “O incidente não é apagado, fica no histórico. E cada mudança sobe a versão da rede, que aparece em toda rota: assim dá para saber com que estado da rede ela foi calculada.”</aside>
+</section>
+<section id="api" data-transition="fade">
+<p class="eyebrow">04 · API, dados e desktop</p>
+<h2>API REST: 5 endpoints e um formato de erro</h2>
+<div class="api-wrap">
+<div class="api-left">
+<table class="api-table fade" style="--i:0">
+<tr><th style="width:12%">Método</th><th style="width:40%">Rota</th><th>O que faz</th><th style="width:12%">Sucesso</th></tr>
+<tr><td>POST</td><td>/redes/importacoes</td><td>Importa pontos.csv e vias.csv</td><td>201</td></tr>
+<tr><td>POST</td><td>/rotas</td><td>Calcula uma rota</td><td>201</td></tr>
+<tr><td>GET</td><td>/rotas/{id}</td><td>Consulta uma rota calculada</td><td>200</td></tr>
+<tr><td>POST</td><td>/incidentes</td><td>Bloqueia uma via</td><td>201</td></tr>
+<tr><td>POST</td><td>/incidentes/{id}/encerramento</td><td>Desbloqueia a via</td><td>200</td></tr>
+</table>
+<p class="scope-note fade" style="--i:1"><b>Sem caminho não é erro:</b> a API responde 201 com status SEM_CAMINHO e uma mensagem com as vias bloqueadas. A tentativa fica registrada.</p>
+</div>
+<div class="card grow rise" style="--i:2">
+<h3>Erros padronizados</h3>
+<div class="json"><p class="json-t">{ "status": 400,<br>  "erro": "VALIDACAO",<br>  "campo": "origemId",<br>  "mensagem":<br>  "Informe o ponto de origem." }</p></div>
+<p class="codes">400 · 404 · 405 · 409<br>415 · 500 · 503</p>
+<p class="txt">Gerados por um único @ControllerAdvice, o TratadorErrosApi. Banco fora do ar vira 503, não 500.</p>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “A API tem cinco endpoints, todos documentados no openapi.yaml com exemplos. Importar a rede, calcular e consultar rotas, bloquear e desbloquear vias.” “Todo erro sai no mesmo formato JSON: o código, o tipo do erro, o campo com problema e uma mensagem que diz como corrigir. Quem gera isso é um único @ControllerAdvice. Até a falha de conexão com o banco é tratada: vira 503, e há teste para isso.”</aside>
+</section>
+<section id="dados" class="alt" data-transition="fade">
+<p class="eyebrow">04 · API, dados e desktop</p>
+<h2>Duas redes: coordenadas reais, vias simuladas</h2>
+<div class="nets">
+<div class="card rise" style="--i:0">
+<p class="tag">Cidade · de carro</p>
+<h3>Aracaju</h3>
+<div class="net-nums"><div><p class="num">20</p><p class="net-k">pontos</p></div><div><p class="num">30</p><p class="net-k">vias</p></div></div>
+<ul class="net-list">
+<li>Coordenadas do OpenStreetMap (Nominatim)</li>
+<li>Distância = linha reta × 1,3</li>
+<li>Tempo: 35 km/h nas arteriais, 20 km/h nas locais</li>
+</ul>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">Campus da UNIT · a pé</p>
+<h3>Farolândia</h3>
+<div class="net-nums"><div><p class="num">13</p><p class="net-k">pontos</p></div><div><p class="num">21</p><p class="net-k">caminhos</p></div></div>
+<ul class="net-list">
+<li>Coordenadas coletadas pela equipe</li>
+<li>Distância = linha reta × 1,2</li>
+<li>Tempo: 5 km/h livre, 3 km/h em trecho movimentado</li>
+</ul>
+</div>
+</div>
+<p class="scope-note fade" style="--i:2">As coordenadas só desenham o mapa: quem define as ligações são as vias. O script gerar_rede.py gera os CSVs, e o dicionário de dados explica cada campo e unidade.</p>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “Trabalhamos com duas redes. A principal é Aracaju: 20 pontos reais, com coordenadas do OpenStreetMap, e 30 vias que a equipe definiu. A distância é a linha reta vezes 1,3 e o tempo sai da velocidade média do tipo de via.” “A segunda é o campus da UNIT, a pé: 13 pontos e 21 caminhos. Como o OpenStreetMap não tem os prédios do campus, coletamos as coordenadas nós mesmos — e até corrigimos uma latitude que veio sem o sinal negativo. Aqui o critério faz diferença de verdade: o caminho mais curto passa por um trecho movimentado, e o mais rápido contorna.”</aside>
+</section>
+<section id="desktop" data-transition="fade">
+<p class="eyebrow">04 · API, dados e desktop</p>
+<h2>Cliente desktop: o mapa no centro</h2>
+<div class="desk">
+<div class="shot fade" style="--i:0"><p class="shot-t">[Insira aqui um print da janela com a rota P05 → P01 destacada no mapa]</p></div>
+<div class="feats">
+<div class="feat rise" style="--i:1"><h3>Dois cliques e a rota sai</h3><p class="txt">1º clique é a origem, 2º é o destino; o cálculo é automático.</p></div>
+<div class="feat rise" style="--i:2"><h3>Mapa navegável</h3><p class="txt">Zoom com a roda, arrastar para mover, atalhos de teclado.</p></div>
+<div class="feat rise" style="--i:3"><h3>Rota não só por cor</h3><p class="txt">Traço grosso, setas, números de ordem e legenda.</p></div>
+<div class="feat rise" style="--i:4"><h3>Incidentes na tela</h3><p class="txt">Bloquear e desbloquear vias, com recálculo automático.</p></div>
+<div class="feat rise" style="--i:5"><h3>Tela que não trava</h3><p class="txt">HTTP em SwingWorker; a tela só muda na EDT.</p></div>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “O cliente é Swing, e o mapa é o centro da janela. Basta clicar na origem e no destino para a rota ser calculada. Dá para dar zoom, arrastar e usar o teclado.” “Tivemos cuidado com acessibilidade: a rota não é indicada só pela cor — tem traço mais grosso, setas de sentido, números de ordem e legenda. As vias bloqueadas ficam tracejadas.” “Toda chamada à API roda num SwingWorker, fora da thread da interface, então a tela nunca congela. E a GUI nunca acessa o banco.” Trocar o quadro tracejado por um print real antes de apresentar.</aside>
+</section>
+<section id="arquivos" class="alt" data-transition="fade">
+<p class="eyebrow">04 · API, dados e desktop</p>
+<h2>Arquivos texto e binário</h2>
+<div class="files">
+<div class="card rise" style="--i:0">
+<p class="tag">CSV de entrada · API</p>
+<p class="code-name">ImportadorRedeCsv</p>
+<p class="txt">Lê pontos.csv e vias.csv, valida o cabeçalho e rejeita linhas inválidas (peso ≤ 0, ponto inexistente, id duplicado) sem perder as demais.</p>
+<p class="txt">As rejeitadas voltam listadas, com o motivo.</p>
+</div>
+<div class="card rise" style="--i:1">
+<p class="tag">CSV de saída · desktop</p>
+<p class="code-name">ExportadorRotaCsv</p>
+<p class="txt">Botão Exportar CSV: uma linha por ponto do percurso, na ordem, com a via de chegada e os totais.</p>
+<p class="txt">Campos com vírgula ou aspas vão entre aspas.</p>
+</div>
+<div class="card card-hot rise" style="--i:2">
+<p class="tag">Binário · desktop</p>
+<p class="code-name">ConfiguracaoBinaria</p>
+<p class="txt">config.bin com DataOutputStream e DataInputStream:</p>
+<div class="bin"><p class="bin-t">int  versão do formato<br>int  critério padrão<br>UTF  última origem<br>UTF  último destino<br>UTF  URL da API</p></div>
+<p class="txt">Arquivo truncado ou corrompido: aviso e valores padrão.</p>
+</div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(45 s) “O trabalho pedia arquivo texto e arquivo binário. Texto aparece duas vezes: na importação da rede, que valida e lista as linhas rejeitadas sem descartar as boas, e na exportação da rota calculada.” “O binário é o config.bin do desktop, gravado com DataOutputStream: versão do formato, critério padrão, última origem, último destino e a URL da API. Ao reabrir a janela, as preferências voltam. Se o arquivo estiver corrompido, a tela avisa e usa os valores padrão.”</aside>
+</section>
+<section id="qualidade" data-transition="fade">
+<p class="eyebrow">05 · Qualidade</p>
+<h2>Testes e documentação</h2>
+<div class="stats">
+<div class="stat rise" style="--i:0"><p class="num">101</p><p class="txt">testes automatizados com JUnit 5</p></div>
+<div class="stat rise" style="--i:1"><p class="num">74</p><p class="txt">classes: 44 na API e 30 no desktop</p></div>
+<div class="stat rise" style="--i:2"><p class="num">11</p><p class="txt">cenários do plano de testes, todos feitos</p></div>
+<div class="stat rise" style="--i:3"><p class="num">5</p><p class="txt">endpoints documentados no OpenAPI</p></div>
+</div>
+<div class="cols3">
+<div class="fade" style="--i:4"><h3>O que os testes cobrem</h3>
+<ul class="list"><li>Dijkstra, bloqueio e SEM_CAMINHO</li><li>Entradas inválidas e 404</li><li>CSV e config.bin, inclusive truncado</li><li>REST e banco fora do ar (503)</li><li>Janela e mapa do desktop</li></ul></div>
+<div class="fade" style="--i:5"><h3>Documentação</h3>
+<ul class="list"><li>Javadoc em todo o código</li><li>openapi.yaml com exemplos</li><li>Dicionário de dados</li><li>Diagramas de classes</li><li>Relatório final</li></ul></div>
+<div class="fade" style="--i:6"><h3>Processo</h3>
+<ul class="list"><li>Branch por tarefa</li><li>Pull Request com revisão</li><li>Apresentações semanais</li><li>Teste de uso com outra equipe</li></ul></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) “Sobre qualidade: são 101 testes automatizados. Eles cobrem as regras do Dijkstra, as entradas inválidas, os arquivos — inclusive um config.bin truncado —, a API REST, o banco fora do ar e a própria janela do desktop.” “Todo o código tem Javadoc, e um comando gera a documentação da API e do desktop juntos. O contrato OpenAPI, o dicionário de dados, os diagramas e o relatório final estão no repositório.” Conferir antes: o teste de uso com outra equipe já foi feito? Se sim, citar uma melhoria que veio dele.</aside>
+</section>
+<section id="pea" class="alt" data-transition="fade">
+<p class="eyebrow">05 · Qualidade</p>
+<h2>Os 20 conteúdos do PEA no código</h2>
+<div class="pea fade" style="--i:0">
+<div class="pea-c"><p class="pea-n">POO e Java</p><p class="pea-w">CalculadorRota sobre Grafo e critério</p></div>
+<div class="pea-c"><p class="pea-n">Classes e objetos</p><p class="pea-w">Ponto, Via, Grafo, Rota, Incidente</p></div>
+<div class="pea-c"><p class="pea-n">Encapsulamento</p><p class="pea-w">Grafo esconde seus mapas</p></div>
+<div class="pea-c"><p class="pea-n">Construtores</p><p class="pea-w">Via valida pesos maiores que zero</p></div>
+<div class="pea-c"><p class="pea-n">Pacotes e acesso</p><p class="pea-w">controller, service, model…</p></div>
+<div class="pea-c"><p class="pea-n">Métodos estáticos</p><p class="pea-w">Rota.arredondar, RotaResponse.de</p></div>
+<div class="pea-c"><p class="pea-n">Parâmetros</p><p class="pea-w">calcular(grafo, origem, destino)</p></div>
+<div class="pea-c"><p class="pea-n">Herança</p><p class="pea-w">CriterioRotaBase e ApiException</p></div>
+<div class="pea-c"><p class="pea-n">Eventos</p><p class="pea-w">Botões e cliques no mapa</p></div>
+<div class="pea-c"><p class="pea-n">Interfaces e TADs</p><p class="pea-w">CriterioRota, Grafo, ClienteApi</p></div>
+<div class="pea-c"><p class="pea-n">Override</p><p class="pea-w">pesoDe, descricao, toString</p></div>
+<div class="pea-c"><p class="pea-n">Polimorfismo</p><p class="pea-w">Qualquer critério no calculador</p></div>
+<div class="pea-c"><p class="pea-n">Overload</p><p class="pea-w">calcular com e sem critério</p></div>
+<div class="pea-c"><p class="pea-n">Classe Object</p><p class="pea-w">equals e hashCode por id</p></div>
+<div class="pea-c"><p class="pea-n">Exceções</p><p class="pea-w">Hierarquia + @ControllerAdvice</p></div>
+<div class="pea-c"><p class="pea-n">Classe File</p><p class="pea-w">File.isFile() na importação</p></div>
+<div class="pea-c"><p class="pea-n">Arquivos texto</p><p class="pea-w">CSV de entrada e de saída</p></div>
+<div class="pea-c"><p class="pea-n">Arquivos binários</p><p class="pea-w">config.bin com Data*Stream</p></div>
+<div class="pea-c"><p class="pea-n">Coleções</p><p class="pea-w">Map, List e Set no Grafo</p></div>
+<div class="pea-c"><p class="pea-n">GUI</p><p class="pea-w">Swing e mapa interativo</p></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(45 s) Não ler os 20. “Cada um dos 20 conteúdos da disciplina tem um lugar concreto no código, e quase todos têm um teste que o exercita. A matriz completa, com classe e teste de cada item, está no README. Alguns destaques: herança e polimorfismo nos critérios de rota, exceções com o @ControllerAdvice, arquivo binário no config.bin e a GUI em Swing.” Se o professor pedir um item específico, abrir o README na tabela “Matriz de conteúdos do PEA”.</aside>
+</section>
+<section id="demo" class="dark" data-transition="fade">
+<p class="eyebrow">06 · Demonstração</p>
+<h2>Ao vivo: da Rodoviária até a UNIT</h2>
+<div class="demo">
+<div class="dstep rise" style="--i:0"><p class="dstep-n">1</p><p class="dstep-t">Importar a rede de Aracaju</p></div>
+<div class="dstep rise" style="--i:1"><p class="dstep-n">2</p><p class="dstep-t">Clicar em P05 e em P01: 8,5 km e 14,5 min</p></div>
+<div class="dstep rise" style="--i:2"><p class="dstep-n">3</p><p class="dstep-t">Bloquear a V24: a rota vira 11,7 km</p></div>
+<div class="dstep rise" style="--i:3"><p class="dstep-n">4</p><p class="dstep-t">Desbloquear a V24: volta a 8,5 km</p></div>
+<div class="dstep rise" style="--i:4"><p class="dstep-n">5</p><p class="dstep-t">Exportar a rota em CSV</p></div>
+<div class="dstep rise" style="--i:5"><p class="dstep-n">6</p><p class="dstep-t">Fechar e reabrir: preferências lidas do config.bin</p></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(3 min) Antes: API rodando (mvnw.cmd -pl api spring-boot:run) e desktop aberto a partir da raiz do repositório (mvnw.cmd -pl desktop compile exec:java). Plano B: prints ou vídeo curto do fluxo. Passos: 1) “A API está no perfil dev, já com a rede de Aracaju.” Importar rede. 2) Clicar na Rodoviária e depois na UNIT. Ler: 8,5 km, 14,5 min, passando por P15. 3) Painel de incidente: V24, Bloquear via. “A via fica tracejada e a rota é recalculada: 11,7 km.” 4) Combo Bloqueada: V24, Desbloquear via. “Volta para 8,5 km.” 5) Exportar CSV e mostrar o arquivo. 6) Fechar e reabrir a janela: “as preferências voltam, lidas do config.bin.” Opcional se sobrar tempo: importar a rede do campus da UNIT e comparar menor distância e menor tempo. Se algo der errado: não depurar ao vivo; dizer “vou mostrar pelos prints” e seguir.</aside>
+</section>
+<section id="licoes" class="alt" data-transition="fade">
+<p class="eyebrow">06 · Fechamento</p>
+<h2>O que aprendemos</h2>
+<div class="les">
+<div class="card rise" style="--i:0"><div class="les-h"><p class="tag">Funcionou bem</p></div>
+<ul class="list"><li>Contrato OpenAPI cedo: API e desktop evoluíram em paralelo</li><li>Rede de 5 nós para conferir o Dijkstra à mão</li><li>Camadas claras: o model é testado sem subir a web</li></ul></div>
+<div class="card rise" style="--i:1"><div class="les-h"><p class="tag">Desafios</p></div>
+<ul class="list"><li>Campus fora do OpenStreetMap: coleta manual de coordenadas</li><li>Horários diferentes entre POST e GET no PostgreSQL: truncar em microssegundos</li><li>Manter a tela fluida: SwingWorker e EDT</li></ul></div>
+<div class="card rise" style="--i:2"><div class="les-h"><p class="tag">Se continuássemos</p></div>
+<ul class="list"><li>Histórico de incidentes visível na tela</li><li>Rotas com várias entregas</li><li>Separar serviços só se o domínio crescer</li></ul></div>
+</div>
+<div class="foot"><p class="foot-t">Logística: rotas e incidentes simulados</p><div class="pg"></div></div>
+<aside>(1 min) Ajustar esta lista com a equipe: é um rascunho baseado no histórico do projeto. “O que mais ajudou foi definir o contrato da API logo no começo: assim a API e o desktop puderam avançar ao mesmo tempo. A rede de cinco nós deu segurança para mexer no algoritmo.” “Os desafios foram mais práticos do que teóricos: os prédios do campus não existem no OpenStreetMap, e o PostgreSQL guardava os horários com precisão diferente do Java, o que fazia o POST e o GET da mesma rota não baterem.” “Se continuássemos, o próximo passo natural seria mostrar o histórico de incidentes na tela.”</aside>
+</section>
+<section id="perguntas" class="dark final">
+<p class="eyebrow">Obrigado</p>
+<h1 class="rise" style="--i:0">Perguntas?</h1>
+<p class="final-note rise" style="--i:1">Código, contrato OpenAPI, dicionário de dados, diagramas e relatório final estão no repositório do projeto.</p>
+<p class="cover-team">Alan Oliveira Silva Júnior · Brunno Passos da Vitória · Gabriel Oliveira Cardoso · Isadora Matos Bispo · Jarlisson Brito · Luiz Gustavo de Oliveira</p>
+<aside>Respostas curtas para as perguntas prováveis. Por que Dijkstra e não A*? Rede pequena e pesos positivos: Dijkstra é exato e fácil de conferir à mão. E se não houver caminho? 201 com SEM_CAMINHO e mensagem listando as vias bloqueadas. Por que monólito? Domínio pequeno, transação única, um deploy; a API REST já é a fronteira se for preciso separar. A GUI acessa o banco? Não; usa HttpClient em SwingWorker. Onde estão herança e polimorfismo? CriterioRotaBase com MenorDistancia e MenorTempo; hierarquia de ApiException. Onde estão os arquivos texto e binário? CSV na importação e na exportação; config.bin com DataOutputStream e DataInputStream. Bloquear via já bloqueada? 409. Os dados são reais? As coordenadas sim; vias e pesos são simulados.</aside>
+</section>
+</div>
+<div id="notas"></div>
+<div id="contador"></div>
+<script>
+(function () {
+  var stage = document.getElementById('stage');
+  var slides = Array.prototype.slice.call(stage.children);
+  var notas = document.getElementById('notas');
+  var contador = document.getElementById('contador');
+  var atual = 0;
+  slides.forEach(function (sl, k) {
+    var pg = sl.querySelector('.pg');
+    if (pg) pg.setAttribute('data-n', k + 1);
+  });
+  function escalar() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    stage.style.transform = 'scale(' + s + ') translate(-50%, -50%)';
+  }
+  function mostrar(i) {
+    atual = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach(function (sl, k) { sl.classList.toggle('ativo', k === atual); });
+    var aside = slides[atual].querySelector('aside');
+    notas.textContent = aside ? aside.textContent : '';
+    contador.textContent = (atual + 1) + ' / ' + slides.length;
+    history.replaceState(null, '', '#' + (atual + 1));
+  }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') mostrar(atual + 1);
+    else if (e.key === 'ArrowLeft' || e.key === 'PageUp') mostrar(atual - 1);
+    else if (e.key === 'Home') mostrar(0);
+    else if (e.key === 'End') mostrar(slides.length - 1);
+    else if (e.key === 'n' || e.key === 'N') notas.classList.toggle('aberto');
+    else if (e.key === 'f' || e.key === 'F') { if (!document.fullscreenElement) document.documentElement.requestFullscreen(); else document.exitFullscreen(); }
+  });
+  stage.addEventListener('click', function () { mostrar(atual + 1); });
+  window.addEventListener('resize', escalar);
+  escalar();
+  mostrar((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>
